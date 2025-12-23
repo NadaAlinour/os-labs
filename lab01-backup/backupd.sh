@@ -15,6 +15,10 @@ backupdir=$2
 interval=$3
 max=$4
 
+# counter for keeping track of number of backups
+# initially 1 to account for initial backup
+count=1 
+
 # initial backup of directory
 cp -r $dir ${backupdir}/$(date +'%Y-%m-%d-%H-%M-%S')
 
@@ -22,7 +26,7 @@ cp -r $dir ${backupdir}/$(date +'%Y-%m-%d-%H-%M-%S')
 echo "initial backup.."
 ls -lR $dir > directory_info.last
 
-while :
+while [ $count -lt 4 ]
     do 
         sleep $interval
         ls -lR $dir > directory_info.new 
@@ -32,6 +36,7 @@ while :
         if cmp -s "directory_info.last" "directory_info.new"; then
             echo ".."
         else
+            ((count++))
             echo "backing up.."
             cp -r $dir ${backupdir}/$(date +'%Y-%m-%d-%H-%M-%S')
             echo "update directory info.."
